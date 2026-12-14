@@ -1,0 +1,7 @@
+atributo_sensivel,modelo,n_avaliado,grupos_avaliados,grupos_excluidos_lt30,demographic_parity_difference,demographic_parity_ratio,equalized_odds_difference
+SEXO_BENEFICIARIO_BOLSA,Regressão Logística,3000,"F, M",Nenhum,0.013,0.9756,0.0125
+SEXO_BENEFICIARIO_BOLSA,Random Forest,3000,"F, M",Nenhum,0.0075,0.9859,0.0058
+RACA_BENEFICIARIO_BOLSA,Regressão Logística,2997,"Amarela, Branca, Parda, Preta",Indigena (n=3),0.248,0.5594,0.2773
+RACA_BENEFICIARIO_BOLSA,Random Forest,2997,"Amarela, Branca, Parda, Preta",Indigena (n=3),0.2,0.6494,0.1855
+REGIAO_BENEFICIARIO_BOLSA,Regressão Logística,3000,"CENTRO-OESTE, NORDESTE, NORTE, SUDESTE, SUL",Nenhum,0.4591,0.3781,0.5458
+REGIAO_BENEFICIARIO_BOLSA,Random Forest,3000,"CENTRO-OESTE, NORDESTE, NORTE, SUDESTE, SUL",Nenhum,0.4629,0.3725,0.5568

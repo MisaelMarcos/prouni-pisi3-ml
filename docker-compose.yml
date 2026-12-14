@@ -1,0 +1,11 @@
+services:
+  pisi3-pipeline:
+    build: .
+    container_name: pisi3-prouni-pipeline
+    volumes:
+      - ./figuras:/app/figuras
+      - ./resultados:/app/resultados
+      - ${USERPROFILE}/.cache/kagglehub:/root/.cache/kagglehub
+    environment:
+      - MPLBACKEND=Agg
+      - PYTHONUNBUFFERED=1

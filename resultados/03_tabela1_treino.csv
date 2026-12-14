@@ -1,0 +1,9 @@
+modelo,classe_ou_agregado,precision,recall,f1_score,support,accuracy,roc_auc
+Regressão Logística,Classe 0 (Parcial 50%),0.391,0.7074,0.5036,3072,0.643,0.714
+Regressão Logística,Classe 1 (Integral),0.8604,0.6209,0.7213,8928,0.643,0.714
+Regressão Logística,Macro Avg,0.6257,0.6641,0.6124,12000,0.643,0.714
+Regressão Logística,Weighted Avg,0.7403,0.643,0.6655,12000,0.643,0.714
+Random Forest,Classe 0 (Parcial 50%),0.4076,0.7295,0.523,3072,0.6593,0.7591
+Random Forest,Classe 1 (Integral),0.8722,0.6352,0.7351,8928,0.6593,0.7591
+Random Forest,Macro Avg,0.6399,0.6823,0.629,12000,0.6593,0.7591
+Random Forest,Weighted Avg,0.7533,0.6593,0.6808,12000,0.6593,0.7591

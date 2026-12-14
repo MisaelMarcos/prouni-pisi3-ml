@@ -1,0 +1,11 @@
+algoritmo,k,selecionado,n_amostras,silhouette_score,davies_bouldin_index,calinski_harabasz_index
+K-Means,2,True,10000,0.3043,1.3979,2965.53
+Hierarquico Ward,2,True,10000,0.2639,1.5828,2550.83
+K-Means,3,False,10000,0.1845,1.8181,2591.07
+Hierarquico Ward,3,False,10000,0.1631,1.8943,2255.64
+K-Means,4,False,10000,0.168,1.8848,2179.76
+Hierarquico Ward,4,False,10000,0.1826,1.788,1884.94
+K-Means,5,False,10000,0.177,1.7711,1939.63
+Hierarquico Ward,5,False,10000,0.1766,1.731,1664.62
+K-Means,6,False,10000,0.1643,1.8921,1754.04
+Hierarquico Ward,6,False,10000,0.1376,1.8117,1514.46

@@ -1,0 +1,48 @@
+{
+  "dataset_slug": "lfarhat/brasil-students-scholarship-prouni-20052019",
+  "csv_path": "/root/.cache/kagglehub/datasets/lfarhat/brasil-students-scholarship-prouni-20052019/versions/1/prouni_2005_2019.csv",
+  "ano_filtrado": 2019,
+  "total_registros_dataset": 2692540,
+  "registros_2019_bruto": 225555,
+  "bolsas_complementares_removidas": 0,
+  "idade_fora_faixa_ou_invalida": 1,
+  "registros_apos_filtro_idade": 225554,
+  "registros_apos_dropna": 225554,
+  "amostra_estratificada_n": 15000,
+  "idade_original_media_2019": 25.08,
+  "idade_real_stats_amostra": {
+    "media": 23.27,
+    "mediana": 21.0,
+    "desvio_padrao": 6.64,
+    "min": 16,
+    "max": 68
+  },
+  "equivalencia_ead_vs_turno_a_distancia": 1.0,
+  "nota_colinearidade": "MODALIDADE_ENSINO_BOLSA foi mantida no DataFrame apenas para EDA/relatório e excluída das features dos modelos, pois NOME_TURNO_CURSO_BOLSA == 'A Distancia' codifica integralmente a modalidade EAD.",
+  "distribuicao_tipo_bolsa_2019_limpo": {
+    "BOLSA INTEGRAL": 167807,
+    "BOLSA PARCIAL 50%": 57747
+  },
+  "distribuicao_tipo_bolsa_amostra": {
+    "BOLSA INTEGRAL": 11160,
+    "BOLSA PARCIAL 50%": 3840
+  },
+  "distribuicao_area_curso_amostra": {
+    "Gestao e Negocios": 4173,
+    "Saude": 3629,
+    "Outros": 2036,
+    "Educacao e Licenciaturas": 1830,
+    "Engenharias": 1346,
+    "Direito": 1247,
+    "Tecnologia e TI": 739
+  },
+  "colunas_modelo": [
+    "idade_real",
+    "SEXO_BENEFICIARIO_BOLSA",
+    "RACA_BENEFICIARIO_BOLSA",
+    "BENEFICIARIO_DEFICIENTE_FISICO",
+    "REGIAO_BENEFICIARIO_BOLSA",
+    "NOME_TURNO_CURSO_BOLSA",
+    "AREA_CURSO"
+  ]
+}

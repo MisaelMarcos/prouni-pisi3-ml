@@ -1,0 +1,274 @@
+{
+  "tempos_execucao_segundos": {
+    "etapa_1_preprocessamento": 9.73,
+    "etapa_2_clusterizacao_eda": 53.21,
+    "etapa_3_classificacao_shap_fairness": 15.41,
+    "total": 82.18
+  },
+  "etapa_1_preprocessamento": {
+    "dataset_slug": "lfarhat/brasil-students-scholarship-prouni-20052019",
+    "csv_path": "/root/.cache/kagglehub/datasets/lfarhat/brasil-students-scholarship-prouni-20052019/versions/1/prouni_2005_2019.csv",
+    "ano_filtrado": 2019,
+    "total_registros_dataset": 2692540,
+    "registros_2019_bruto": 225555,
+    "bolsas_complementares_removidas": 0,
+    "idade_fora_faixa_ou_invalida": 1,
+    "registros_apos_filtro_idade": 225554,
+    "registros_apos_dropna": 225554,
+    "amostra_estratificada_n": 15000,
+    "idade_original_media_2019": 25.08,
+    "idade_real_stats_amostra": {
+      "media": 23.27,
+      "mediana": 21.0,
+      "desvio_padrao": 6.64,
+      "min": 16,
+      "max": 68
+    },
+    "equivalencia_ead_vs_turno_a_distancia": 1.0,
+    "nota_colinearidade": "MODALIDADE_ENSINO_BOLSA foi mantida no DataFrame apenas para EDA/relatório e excluída das features dos modelos, pois NOME_TURNO_CURSO_BOLSA == 'A Distancia' codifica integralmente a modalidade EAD.",
+    "distribuicao_tipo_bolsa_2019_limpo": {
+      "BOLSA INTEGRAL": 167807,
+      "BOLSA PARCIAL 50%": 57747
+    },
+    "distribuicao_tipo_bolsa_amostra": {
+      "BOLSA INTEGRAL": 11160,
+      "BOLSA PARCIAL 50%": 3840
+    },
+    "distribuicao_area_curso_amostra": {
+      "Gestao e Negocios": 4173,
+      "Saude": 3629,
+      "Outros": 2036,
+      "Educacao e Licenciaturas": 1830,
+      "Engenharias": 1346,
+      "Direito": 1247,
+      "Tecnologia e TI": 739
+    },
+    "colunas_modelo": [
+      "idade_real",
+      "SEXO_BENEFICIARIO_BOLSA",
+      "RACA_BENEFICIARIO_BOLSA",
+      "BENEFICIARIO_DEFICIENTE_FISICO",
+      "REGIAO_BENEFICIARIO_BOLSA",
+      "NOME_TURNO_CURSO_BOLSA",
+      "AREA_CURSO"
+    ]
+  },
+  "etapa_2_clusterizacao_eda": {
+    "n_amostra_total": 15000,
+    "n_subconjunto_comparacao": 10000,
+    "n_features_onehot": 22,
+    "pca_componentes_85pct": 9,
+    "pca_variancia_explicada_85pct": 0.856,
+    "pca_2d_variancia_explicada": 0.4086,
+    "melhor_k": 2,
+    "comparacao_melhor_k": {
+      "K-Means": {
+        "k": 2,
+        "selecionado": true,
+        "n_amostras": 10000,
+        "silhouette_score": 0.3043,
+        "davies_bouldin_index": 1.3979,
+        "calinski_harabasz_index": 2965.53
+      },
+      "Hierarquico Ward": {
+        "k": 2,
+        "selecionado": true,
+        "n_amostras": 10000,
+        "silhouette_score": 0.2639,
+        "davies_bouldin_index": 1.5828,
+        "calinski_harabasz_index": 2550.83
+      }
+    },
+    "perfis_clusters_kmeans": [
+      {
+        "cluster": 0,
+        "n": 2488,
+        "pct_amostra": 16.59,
+        "idade_media": 35.76,
+        "idade_mediana": 34.0,
+        "turno_predominante": "A Distancia",
+        "regiao_predominante": "SUDESTE",
+        "area_predominante": "Gestao e Negocios",
+        "pct_feminino": 58.4,
+        "pct_pretos_pardos": 64.67,
+        "pct_pcd": 1.61,
+        "pct_bolsa_integral": 78.38
+      },
+      {
+        "cluster": 1,
+        "n": 12512,
+        "pct_amostra": 83.41,
+        "idade_media": 20.78,
+        "idade_mediana": 20.0,
+        "turno_predominante": "Noturno",
+        "regiao_predominante": "SUDESTE",
+        "area_predominante": "Saude",
+        "pct_feminino": 58.29,
+        "pct_pretos_pardos": 59.63,
+        "pct_pcd": 0.45,
+        "pct_bolsa_integral": 73.61
+      }
+    ]
+  },
+  "etapa_3_classificacao_shap_fairness": {
+    "n_treino": 12000,
+    "n_teste": 3000,
+    "n_features_processadas": 28,
+    "metricas_treino": [
+      {
+        "modelo": "Regressão Logística",
+        "classe_ou_agregado": "Macro Avg",
+        "precision": 0.6257,
+        "recall": 0.6641,
+        "f1_score": 0.6124,
+        "support": 12000,
+        "accuracy": 0.643,
+        "roc_auc": 0.714
+      },
+      {
+        "modelo": "Random Forest",
+        "classe_ou_agregado": "Macro Avg",
+        "precision": 0.6399,
+        "recall": 0.6823,
+        "f1_score": 0.629,
+        "support": 12000,
+        "accuracy": 0.6593,
+        "roc_auc": 0.7591
+      }
+    ],
+    "metricas_teste": [
+      {
+        "modelo": "Regressão Logística",
+        "classe_ou_agregado": "Macro Avg",
+        "precision": 0.6233,
+        "recall": 0.6614,
+        "f1_score": 0.6072,
+        "support": 3000,
+        "accuracy": 0.636,
+        "roc_auc": 0.7092
+      },
+      {
+        "modelo": "Random Forest",
+        "classe_ou_agregado": "Macro Avg",
+        "precision": 0.6182,
+        "recall": 0.6547,
+        "f1_score": 0.6022,
+        "support": 3000,
+        "accuracy": 0.6317,
+        "roc_auc": 0.7114
+      }
+    ],
+    "shap": {
+      "n_amostras_shap": 500,
+      "top5_rf": [
+        {
+          "feature": "NOME_TURNO_CURSO_BOLSA_A Distancia",
+          "mean_abs_shap_rf": 0.08242
+        },
+        {
+          "feature": "REGIAO_BENEFICIARIO_BOLSA_SUDESTE",
+          "mean_abs_shap_rf": 0.05678
+        },
+        {
+          "feature": "NOME_TURNO_CURSO_BOLSA_Noturno",
+          "mean_abs_shap_rf": 0.04995
+        },
+        {
+          "feature": "REGIAO_BENEFICIARIO_BOLSA_NORDESTE",
+          "mean_abs_shap_rf": 0.01998
+        },
+        {
+          "feature": "idade_real",
+          "mean_abs_shap_rf": 0.01663
+        }
+      ],
+      "top5_lr": [
+        {
+          "feature": "NOME_TURNO_CURSO_BOLSA_A Distancia",
+          "mean_abs_shap_lr": 0.51218
+        },
+        {
+          "feature": "REGIAO_BENEFICIARIO_BOLSA_SUDESTE",
+          "mean_abs_shap_lr": 0.30129
+        },
+        {
+          "feature": "NOME_TURNO_CURSO_BOLSA_Noturno",
+          "mean_abs_shap_lr": 0.19982
+        },
+        {
+          "feature": "idade_real",
+          "mean_abs_shap_lr": 0.10157
+        },
+        {
+          "feature": "AREA_CURSO_Educacao e Licenciaturas",
+          "mean_abs_shap_lr": 0.09906
+        }
+      ]
+    },
+    "fairness": {
+      "filtro_minimo_amostras_grupo": 30,
+      "resumo_fairness": [
+        {
+          "atributo_sensivel": "SEXO_BENEFICIARIO_BOLSA",
+          "modelo": "Regressão Logística",
+          "n_avaliado": 3000,
+          "grupos_avaliados": "F, M",
+          "grupos_excluidos_lt30": "Nenhum",
+          "demographic_parity_difference": 0.013,
+          "demographic_parity_ratio": 0.9756,
+          "equalized_odds_difference": 0.0125
+        },
+        {
+          "atributo_sensivel": "SEXO_BENEFICIARIO_BOLSA",
+          "modelo": "Random Forest",
+          "n_avaliado": 3000,
+          "grupos_avaliados": "F, M",
+          "grupos_excluidos_lt30": "Nenhum",
+          "demographic_parity_difference": 0.0075,
+          "demographic_parity_ratio": 0.9859,
+          "equalized_odds_difference": 0.0058
+        },
+        {
+          "atributo_sensivel": "RACA_BENEFICIARIO_BOLSA",
+          "modelo": "Regressão Logística",
+          "n_avaliado": 2997,
+          "grupos_avaliados": "Amarela, Branca, Parda, Preta",
+          "grupos_excluidos_lt30": "Indigena (n=3)",
+          "demographic_parity_difference": 0.248,
+          "demographic_parity_ratio": 0.5594,
+          "equalized_odds_difference": 0.2773
+        },
+        {
+          "atributo_sensivel": "RACA_BENEFICIARIO_BOLSA",
+          "modelo": "Random Forest",
+          "n_avaliado": 2997,
+          "grupos_avaliados": "Amarela, Branca, Parda, Preta",
+          "grupos_excluidos_lt30": "Indigena (n=3)",
+          "demographic_parity_difference": 0.2,
+          "demographic_parity_ratio": 0.6494,
+          "equalized_odds_difference": 0.1855
+        },
+        {
+          "atributo_sensivel": "REGIAO_BENEFICIARIO_BOLSA",
+          "modelo": "Regressão Logística",
+          "n_avaliado": 3000,
+          "grupos_avaliados": "CENTRO-OESTE, NORDESTE, NORTE, SUDESTE, SUL",
+          "grupos_excluidos_lt30": "Nenhum",
+          "demographic_parity_difference": 0.4591,
+          "demographic_parity_ratio": 0.3781,
+          "equalized_odds_difference": 0.5458
+        },
+        {
+          "atributo_sensivel": "REGIAO_BENEFICIARIO_BOLSA",
+          "modelo": "Random Forest",
+          "n_avaliado": 3000,
+          "grupos_avaliados": "CENTRO-OESTE, NORDESTE, NORTE, SUDESTE, SUL",
+          "grupos_excluidos_lt30": "Nenhum",
+          "demographic_parity_difference": 0.4629,
+          "demographic_parity_ratio": 0.3725,
+          "equalized_odds_difference": 0.5568
+        }
+      ]
+    }
+  }
+}
