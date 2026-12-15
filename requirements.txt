@@ -7,3 +7,5 @@ seaborn>=0.13.0
 shap>=0.46.0
 fairlearn>=0.10.0
 imbalanced-learn>=0.12.0
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0

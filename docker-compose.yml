@@ -5,7 +5,17 @@ services:
     volumes:
       - ./figuras:/app/figuras
       - ./resultados:/app/resultados
+      - ./modelos:/app/modelos
       - ${USERPROFILE}/.cache/kagglehub:/root/.cache/kagglehub
     environment:
       - MPLBACKEND=Agg
       - PYTHONUNBUFFERED=1
+
+  pisi3-api:
+    build: .
+    container_name: pisi3-prouni-api
+    command: ["uvicorn", "api:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./modelos:/app/modelos

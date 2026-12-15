@@ -15,7 +15,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY src/ ./src/
 COPY run_all.py .
+COPY api.py .
 
-RUN mkdir -p /app/figuras /app/resultados
+RUN mkdir -p /app/figuras /app/resultados /app/modelos
 
 CMD ["python", "run_all.py"]

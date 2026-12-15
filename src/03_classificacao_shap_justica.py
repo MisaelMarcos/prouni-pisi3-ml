@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+import joblib
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -430,12 +431,15 @@ def executar_classificacao_shap_justica(
     output_fig_dir: str | Path,
     output_res_dir: str | Path,
     random_state: int = 42,
+    output_model_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Treina classificadores, gera tabelas Treino/Teste, explicabilidade SHAP e Fairness."""
     fig_dir = Path(output_fig_dir)
     res_dir = Path(output_res_dir)
+    model_dir = Path(output_model_dir) if output_model_dir is not None else res_dir.parent / "modelos"
     fig_dir.mkdir(parents=True, exist_ok=True)
     res_dir.mkdir(parents=True, exist_ok=True)
+    model_dir.mkdir(parents=True, exist_ok=True)
 
     X = df[NUMERIC_COLS + CATEGORICAL_COLS].copy()
     y = (df["TIPO_BOLSA"] == "BOLSA INTEGRAL").astype(int)
@@ -508,6 +512,27 @@ def executar_classificacao_shap_justica(
     df_tab2 = pd.DataFrame(linhas_teste)
     df_tab1.to_csv(res_dir / "03_tabela1_treino.csv", index=False)
     df_tab2.to_csv(res_dir / "03_tabela2_teste.csv", index=False)
+
+    rf_macro = df_tab2[
+        (df_tab2["modelo"] == "Random Forest")
+        & (df_tab2["classe_ou_agregado"] == "Macro Avg")
+    ].iloc[0]
+    bundle_modelo = {
+        "preprocessador": preprocessador,
+        "model": modelos["Random Forest"],
+        "feature_names": feature_names,
+        "numeric_cols": NUMERIC_COLS,
+        "categorical_cols": CATEGORICAL_COLS,
+        "classes": ["BOLSA PARCIAL 50%", "BOLSA INTEGRAL"],
+        "metricas_teste": {
+            "accuracy": float(rf_macro["accuracy"]),
+            "f1_macro": float(rf_macro["f1_score"]),
+            "roc_auc": float(rf_macro["roc_auc"]),
+        },
+    }
+    model_path = model_dir / "modelo_prouni_rf.joblib"
+    joblib.dump(bundle_modelo, model_path)
+    print(f"[Etapa 3] Modelo Random Forest salvo em: {model_path}")
 
     _plotar_matrizes_confusao(y_test, predicoes_teste, fig_dir / "06_matriz_confusao_modelos.png")
 
