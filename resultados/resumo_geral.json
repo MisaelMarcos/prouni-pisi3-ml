@@ -1,9 +1,9 @@
 {
   "tempos_execucao_segundos": {
-    "etapa_1_preprocessamento": 9.73,
-    "etapa_2_clusterizacao_eda": 53.21,
-    "etapa_3_classificacao_shap_fairness": 15.41,
-    "total": 82.18
+    "etapa_1_preprocessamento": 17.05,
+    "etapa_2_clusterizacao_eda": 97.01,
+    "etapa_3_classificacao_shap_fairness": 25.38,
+    "total": 162.23
   },
   "etapa_1_preprocessamento": {
     "dataset_slug": "lfarhat/brasil-students-scholarship-prouni-20052019",
@@ -156,6 +156,28 @@
         "support": 3000,
         "accuracy": 0.6317,
         "roc_auc": 0.7114
+      }
+    ],
+    "validacao_cruzada_5fold": [
+      {
+        "modelo": "Regressão Logística",
+        "n_folds": 5,
+        "accuracy_mean": 0.6402,
+        "accuracy_std": 0.0145,
+        "f1_macro_mean": 0.6096,
+        "f1_macro_std": 0.0124,
+        "roc_auc_mean": 0.711,
+        "roc_auc_std": 0.0058
+      },
+      {
+        "modelo": "Random Forest",
+        "n_folds": 5,
+        "accuracy_mean": 0.643,
+        "accuracy_std": 0.0099,
+        "f1_macro_mean": 0.6099,
+        "f1_macro_std": 0.0086,
+        "roc_auc_mean": 0.7173,
+        "roc_auc_std": 0.008
       }
     ],
     "shap": {

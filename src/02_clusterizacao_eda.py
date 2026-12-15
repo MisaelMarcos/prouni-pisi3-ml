@@ -106,16 +106,25 @@ def _plotar_cotovelo_e_silhueta(
     axes[0].set_title("Método do Cotovelo (SSE) — K-Means", fontsize=11, fontweight="bold")
     axes[0].set_xlabel("Número de Clusters (k)")
     axes[0].set_ylabel("Inércia (SSE)")
-    axes[0].set_xticks(k_values)
+    xticks_display = k_values[::2] if len(k_values) > 12 else k_values
+    if best_k not in xticks_display:
+        xticks_display = sorted(set(xticks_display) | {best_k})
+    axes[0].set_xticks(xticks_display)
     axes[0].grid(True, linestyle="--", alpha=0.4)
     axes[0].legend()
 
     axes[1].plot(k_values, silhouettes, marker="s", color="#2f855a", linewidth=2)
-    axes[1].axvline(best_k, color="#c53030", linestyle="--", alpha=0.8, label=f"Melhor k (2..6) = {best_k}")
+    axes[1].axvline(
+        best_k,
+        color="#c53030",
+        linestyle="--",
+        alpha=0.8,
+        label=f"Melhor k ({min(k_values)}..{max(k_values)}) = {best_k}",
+    )
     axes[1].set_title("Índice de Silhueta Médio — K-Means", fontsize=11, fontweight="bold")
     axes[1].set_xlabel("Número de Clusters (k)")
     axes[1].set_ylabel("Silhouette Score")
-    axes[1].set_xticks(k_values)
+    axes[1].set_xticks(xticks_display)
     axes[1].grid(True, linestyle="--", alpha=0.4)
     axes[1].legend()
 
@@ -126,41 +135,68 @@ def _plotar_cotovelo_e_silhueta(
 
 def _plotar_silhouette_samples(
     X: np.ndarray,
-    labels: np.ndarray,
-    k: int,
-    sil_avg: float,
+    modelos_kmeans: dict[int, KMeans],
+    silhouettes_por_k: dict[int, float],
+    ks_plot: list[int],
     out_path: Path,
 ) -> None:
-    """Gera o gráfico clássico de distribuição do coeficiente de silhueta por cluster."""
-    sample_sil = silhouette_samples(X, labels)
-    fig, ax = plt.subplots(figsize=(9, 5.5), dpi=150)
-
-    y_lower = 10
+    """Gera grade 2x2 de distribuição do coeficiente de silhueta por cluster para múltiplos k."""
+    fig, axes = plt.subplots(2, 2, figsize=(14, 10), dpi=150)
+    axes_flat = axes.ravel()
     cmap = plt.colormaps["tab10"]
-    for cluster_id in range(k):
-        ith_vals = np.sort(sample_sil[labels == cluster_id])
-        size_i = ith_vals.shape[0]
-        y_upper = y_lower + size_i
-        color = cmap(cluster_id % 10)
-        ax.fill_betweenx(
-            np.arange(y_lower, y_upper),
-            0,
-            ith_vals,
-            facecolor=color,
-            edgecolor=color,
-            alpha=0.8,
-        )
-        ax.text(-0.04, y_lower + 0.5 * size_i, f"C{cluster_id}", fontweight="bold", va="center")
-        y_lower = y_upper + 10
 
-    ax.axvline(x=sil_avg, color="#c53030", linestyle="--", linewidth=1.6, label=f"Média = {sil_avg:.3f}")
-    ax.set_title(f"Distribuição de Silhueta por Amostra — K-Means (k = {k})", fontsize=12, fontweight="bold")
-    ax.set_xlabel("Coeficiente de Silhueta")
-    ax.set_ylabel("Amostras por Cluster")
-    ax.set_yticks([])
-    ax.set_xlim(-0.15, max(0.65, float(sample_sil.max()) + 0.05))
-    ax.legend(loc="upper right", frameon=True)
-    ax.grid(axis="x", linestyle="--", alpha=0.35)
+    for ax, k in zip(axes_flat, ks_plot):
+        labels = modelos_kmeans[k].labels_
+        sil_avg = silhouettes_por_k[k]
+        sample_sil = silhouette_samples(X, labels)
+
+        y_lower = 10
+        for cluster_id in range(k):
+            ith_vals = np.sort(sample_sil[labels == cluster_id])
+            size_i = ith_vals.shape[0]
+            y_upper = y_lower + size_i
+            color = cmap(cluster_id % 10)
+            ax.fill_betweenx(
+                np.arange(y_lower, y_upper),
+                0,
+                ith_vals,
+                facecolor=color,
+                edgecolor=color,
+                alpha=0.8,
+            )
+            ax.text(
+                -0.02,
+                y_lower + 0.5 * size_i,
+                f"C{cluster_id} (n={size_i:,})",
+                fontsize=8,
+                fontweight="bold",
+                va="center",
+                ha="right",
+            )
+            y_lower = y_upper + 10
+
+        ax.axvline(0, color="#718096", linewidth=0.8)
+        ax.axvline(
+            x=sil_avg,
+            color="#c53030",
+            linestyle="--",
+            linewidth=1.6,
+            label=f"Média = {sil_avg:.3f}",
+        )
+        ax.set_title(f"k = {k} (Silhueta Média = {sil_avg:.3f})", fontsize=11, fontweight="bold")
+        ax.set_xlabel("Coeficiente de Silhueta")
+        ax.set_ylabel("Amostras por Cluster")
+        ax.set_yticks([])
+        ax.set_xlim(-0.28, max(0.65, float(sample_sil.max()) + 0.05))
+        ax.legend(loc="upper right", frameon=True, fontsize=9)
+        ax.grid(axis="x", linestyle="--", alpha=0.35)
+
+    plt.suptitle(
+        f"Distribuição de Silhueta por Cluster — K-Means (k = {', '.join(map(str, ks_plot))})",
+        fontsize=13,
+        fontweight="bold",
+        y=1.01,
+    )
     plt.tight_layout()
     fig.savefig(out_path, bbox_inches="tight")
     plt.close(fig)
@@ -391,8 +427,8 @@ def executar_clusterizacao_e_eda(
     X_pca_eval = X_pca[idx_eval]
     X_pca_2d_eval = X_pca_2d[idx_eval]
 
-    print(f"[Etapa 2] Avaliando K-Means (k=2..8) em n={len(X_pca_eval):,} amostras (PCA {n_comp_85}D)...")
-    k_values = list(range(2, 9))
+    print(f"[Etapa 2] Avaliando K-Means (k=2..20) em n={len(X_pca_eval):,} amostras (PCA {n_comp_85}D)...")
+    k_values = list(range(2, 21))
     inertias: list[float] = []
     silhouettes: list[float] = []
     modelos_kmeans: dict[int, KMeans] = {}
@@ -404,12 +440,11 @@ def executar_clusterizacao_e_eda(
         silhouettes.append(float(silhouette_score(X_pca_eval, labels_k)))
         modelos_kmeans[k] = km
 
-    # Melhor k em 2..6 pelo maior Índice de Silhueta
-    candidatos_k = [k for k in k_values if 2 <= k <= 6]
-    best_k = max(candidatos_k, key=lambda k: silhouettes[k_values.index(k)])
+    # Melhor k em 2..20 pelo maior Índice de Silhueta
+    silhouettes_por_k = dict(zip(k_values, silhouettes))
+    best_k = max(k_values, key=lambda k: silhouettes_por_k[k])
     best_kmeans = modelos_kmeans[best_k]
     labels_km_eval = best_kmeans.labels_
-    sil_km_best = silhouettes[k_values.index(best_k)]
 
     _plotar_cotovelo_e_silhueta(
         k_values,
@@ -420,17 +455,21 @@ def executar_clusterizacao_e_eda(
     )
     _plotar_silhouette_samples(
         X_pca_eval,
-        labels_km_eval,
-        best_k,
-        sil_km_best,
+        modelos_kmeans,
+        silhouettes_por_k,
+        [2, 3, 4, 5],
         fig_dir / "03_silhouette_plot_kmeans.png",
     )
 
-    print(f"[Etapa 2] Avaliando Hierárquico Ward (k=2..6) no mesmo subconjunto n={len(X_pca_eval):,}...")
+    candidatos_ward_k = sorted(set(range(2, 7)) | {best_k})
+    print(
+        f"[Etapa 2] Avaliando Hierárquico Ward (k={candidatos_ward_k}) "
+        f"no mesmo subconjunto n={len(X_pca_eval):,}..."
+    )
     linhas_comparacao: list[dict[str, Any]] = []
     labels_ward_best: np.ndarray | None = None
 
-    for k in candidatos_k:
+    for k in candidatos_ward_k:
         labels_km_k = modelos_kmeans[k].labels_
         linhas_comparacao.append(
             {

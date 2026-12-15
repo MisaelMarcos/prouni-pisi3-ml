@@ -18,6 +18,7 @@ from fairlearn.metrics import (
     selection_rate,
     true_positive_rate,
 )
+from sklearn.base import clone
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
@@ -29,7 +30,8 @@ from sklearn.metrics import (
     f1_score,
     roc_auc_score,
 )
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import StratifiedKFold, cross_validate, train_test_split
+from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 NUMERIC_COLS = ["idade_real"]
@@ -373,6 +375,56 @@ def _executar_fairness(
     }
 
 
+def _executar_validacao_cruzada(
+    X_train_raw: pd.DataFrame,
+    y_train: pd.Series,
+    preprocessador_base: ColumnTransformer,
+    modelos_base: dict[str, Any],
+    res_dir: Path,
+    random_state: int,
+    n_splits: int = 5,
+) -> list[dict[str, Any]]:
+    """Executa validação cruzada estratificada (5-fold) com Pipeline sem vazamento."""
+    print(f"[Etapa 3] Executando Validação Cruzada Estratificada ({n_splits}-fold) no treino...")
+    cv = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=random_state)
+    scoring = {
+        "accuracy": "accuracy",
+        "f1_macro": "f1_macro",
+        "roc_auc": "roc_auc",
+    }
+
+    linhas_cv: list[dict[str, Any]] = []
+    for nome_modelo, clf_base in modelos_base.items():
+        pipe = Pipeline([
+            ("prep", clone(preprocessador_base)),
+            ("clf", clone(clf_base)),
+        ])
+        scores = cross_validate(
+            pipe,
+            X_train_raw,
+            y_train,
+            cv=cv,
+            scoring=scoring,
+            n_jobs=1,
+        )
+        linhas_cv.append(
+            {
+                "modelo": nome_modelo,
+                "n_folds": n_splits,
+                "accuracy_mean": round(float(np.mean(scores["test_accuracy"])), 4),
+                "accuracy_std": round(float(np.std(scores["test_accuracy"])), 4),
+                "f1_macro_mean": round(float(np.mean(scores["test_f1_macro"])), 4),
+                "f1_macro_std": round(float(np.std(scores["test_f1_macro"])), 4),
+                "roc_auc_mean": round(float(np.mean(scores["test_roc_auc"])), 4),
+                "roc_auc_std": round(float(np.std(scores["test_roc_auc"])), 4),
+            }
+        )
+
+    df_cv = pd.DataFrame(linhas_cv)
+    df_cv.to_csv(res_dir / "03_validacao_cruzada.csv", index=False)
+    return linhas_cv
+
+
 def executar_classificacao_shap_justica(
     df: pd.DataFrame,
     output_fig_dir: str | Path,
@@ -429,6 +481,16 @@ def executar_classificacao_shap_justica(
         ),
     }
 
+    cv_resumo = _executar_validacao_cruzada(
+        X_train_raw=X_train,
+        y_train=y_train,
+        preprocessador_base=preprocessador,
+        modelos_base=modelos,
+        res_dir=res_dir,
+        random_state=random_state,
+        n_splits=5,
+    )
+
     linhas_treino: list[dict[str, Any]] = []
     linhas_teste: list[dict[str, Any]] = []
     predicoes_teste: dict[str, np.ndarray] = {}
@@ -478,6 +540,7 @@ def executar_classificacao_shap_justica(
         "metricas_teste": df_tab2[df_tab2["classe_ou_agregado"] == "Macro Avg"].to_dict(
             orient="records"
         ),
+        "validacao_cruzada_5fold": cv_resumo,
         "shap": shap_resumo,
         "fairness": fairness_resumo,
     }
