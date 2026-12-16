@@ -1210,11 +1210,15 @@ def atualizar_aba_eda(
     )
     fig_area = go.Figure()
     for bolsa, cor in [("BOLSA INTEGRAL", COR_NAVY), ("BOLSA PARCIAL 50%", COR_ORANGE)]:
-        sub = ct_area[ct_area["TIPO_BOLSA"] == bolsa].set_index("AREA_CURSO").reindex(ordem_areas, fill_value=0)
+        sub_n = (
+            ct_area[ct_area["TIPO_BOLSA"] == bolsa]
+            .set_index("AREA_CURSO")["n"]
+            .reindex(ordem_areas, fill_value=0)
+        )
         fig_area.add_trace(
             go.Bar(
                 y=ordem_areas,
-                x=sub["n"],
+                x=sub_n,
                 name=bolsa.title(),
                 orientation="h",
                 marker_color=cor,
