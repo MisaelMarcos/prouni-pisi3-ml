@@ -13,6 +13,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import shap
 from dash import Dash, Input, Output, callback, dcc, html
+from flask import jsonify, request
 from plotly.subplots import make_subplots
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -1745,6 +1746,119 @@ def atualizar_simulador(
     )
 
     return header_children, donut_style, donut_center, donut_legend, resumo_box, fig_shap
+
+
+# ---------------------------------------------------------------------------
+# Endpoints REST (/health e /predict) integrados ao mesmo servidor Flask/Dash
+# Permite que o aplicativo Flutter consuma o mesmo deploy do Render!
+# ---------------------------------------------------------------------------
+@server.after_request
+def _add_cors_headers(response):
+    response.headers["Access-Control-Allow-Origin"] = "*"
+    response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
+    response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+    return response
+
+
+def _calcular_ranking_global_api(bundle: dict[str, Any]) -> list[dict[str, Any]]:
+    importancias = getattr(bundle["model"], "feature_importances_", None)
+    feature_names = list(bundle["feature_names"])
+    if importancias is None or len(importancias) != len(feature_names):
+        return []
+    agrupado: dict[str, float] = {}
+    for feat, imp in zip(feature_names, importancias):
+        if feat == "idade_real":
+            cat = "Idade"
+        elif feat.startswith("NOME_TURNO_CURSO_BOLSA_"):
+            cat = "Turno / Modalidade"
+        elif feat.startswith("REGIAO_BENEFICIARIO_BOLSA_"):
+            cat = "Região"
+        elif feat.startswith("AREA_CURSO_"):
+            cat = "Área do Curso"
+        elif feat.startswith("RACA_BENEFICIARIO_BOLSA_"):
+            cat = "Raça / Cor"
+        elif feat.startswith("SEXO_BENEFICIARIO_BOLSA_"):
+            cat = "Sexo"
+        else:
+            cat = "PCD"
+        agrupado[cat] = agrupado.get(cat, 0.0) + float(imp)
+    top5 = sorted(agrupado.items(), key=lambda x: x[1], reverse=True)[:5]
+    soma_top5 = sum(v for _, v in top5) or 1.0
+    return [{"categoria": k, "peso_pct": round(v / soma_top5 * 100.0, 1)} for k, v in top5]
+
+
+@server.route("/health", methods=["GET"])
+def api_health():
+    bundle = DATA["bundle"]
+    return jsonify({
+        "status": "ok",
+        "modelo": "Random Forest",
+        "metricas_teste": bundle.get("metricas_teste", {}),
+    })
+
+
+@server.route("/predict", methods=["POST", "OPTIONS"])
+def api_predict():
+    if request.method == "OPTIONS":
+        return ("", 204)
+    payload = request.get_json(silent=True) or {}
+    bundle = DATA["bundle"]
+    explainer = DATA["explainer"]
+
+    idade_int = int(payload.get("idade_real", 22))
+    df_input = pd.DataFrame([{
+        "idade_real": idade_int,
+        "SEXO_BENEFICIARIO_BOLSA": payload.get("sexo", "F"),
+        "RACA_BENEFICIARIO_BOLSA": payload.get("raca", "Parda"),
+        "BENEFICIARIO_DEFICIENTE_FISICO": payload.get("pcd", "nao"),
+        "REGIAO_BENEFICIARIO_BOLSA": payload.get("regiao", "SUDESTE"),
+        "NOME_TURNO_CURSO_BOLSA": payload.get("turno", "Noturno"),
+        "AREA_CURSO": payload.get("area_curso", "Gestao e Negocios"),
+    }])
+    X_proc = bundle["preprocessador"].transform(df_input)
+    probs = bundle["model"].predict_proba(X_proc)[0]
+    prob_parcial = float(probs[0])
+    prob_integral = float(probs[1])
+    classe_codigo = 1 if prob_integral >= 0.5 else 0
+    previsao = "BOLSA INTEGRAL" if classe_codigo == 1 else "BOLSA PARCIAL 50%"
+
+    shap_vals, base_val = _extrair_shap_local_classe_positiva(explainer, X_proc)
+    feature_names = list(bundle["feature_names"])
+    valores_x = np.asarray(X_proc)[0]
+
+    soma_abs_total = float(sum(abs(float(v)) for v in shap_vals))
+    soma_integral_pp = round(float(sum(float(v) for v in shap_vals if float(v) > 0)) * 100.0, 1)
+    soma_parcial_pp = round(float(sum(float(v) for v in shap_vals if float(v) < 0)) * 100.0, 1)
+
+    fatores_ord = sorted(
+        zip(feature_names, shap_vals, valores_x),
+        key=lambda item: abs(float(item[1])),
+        reverse=True,
+    )
+    todos_itens = [
+        {
+            "fator": formatar_nome_feature_contextual(feat, float(val_x), idade_real=idade_int),
+            "impacto": round(float(val), 4),
+            "impacto_pp": round(float(val) * 100.0, 1),
+            "peso_relativo_pct": round((abs(float(val)) / soma_abs_total * 100.0) if soma_abs_total > 0 else 0.0, 1),
+            "direcao": "integral" if float(val) >= 0 else "parcial",
+            "ativo": True if feat == "idade_real" else bool(float(val_x) > 0.5),
+        }
+        for feat, val, val_x in fatores_ord
+    ]
+
+    return jsonify({
+        "previsao": previsao,
+        "classe_codigo": classe_codigo,
+        "probabilidade_integral": round(prob_integral, 4),
+        "probabilidade_parcial": round(prob_parcial, 4),
+        "valor_base_shap": round(base_val, 4),
+        "soma_favor_integral_pp": soma_integral_pp,
+        "soma_favor_parcial_pp": soma_parcial_pp,
+        "resumo_explicacao": _montar_resumo_explicacao(todos_itens),
+        "explicacao_shap": todos_itens[:8],
+        "ranking_global": _calcular_ranking_global_api(bundle),
+    })
 
 
 if __name__ == "__main__":
