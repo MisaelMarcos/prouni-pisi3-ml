@@ -1,6 +1,8 @@
 services:
   pisi3-pipeline:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile.pipeline
     container_name: pisi3-prouni-pipeline
     volumes:
       - ./figuras:/app/figuras
@@ -12,7 +14,9 @@ services:
       - PYTHONUNBUFFERED=1
 
   pisi3-api:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile.pipeline
     container_name: pisi3-prouni-api
     command: ["uvicorn", "api:app", "--host", "0.0.0.0", "--port", "8000"]
     ports:
@@ -23,7 +27,7 @@ services:
   pisi3-dash:
     build:
       context: .
-      dockerfile: Dockerfile.render
+      dockerfile: Dockerfile
     container_name: pisi3-prouni-dash
     ports:
       - "8050:8050"
