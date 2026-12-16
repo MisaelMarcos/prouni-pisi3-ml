@@ -923,7 +923,23 @@ def _render_tab_simulador() -> html.Div:
                                 style={"display": "grid", "gridTemplateColumns": "minmax(240px, 320px) 1fr", "gap": "18px", "alignItems": "center"},
                                 className="sim-res-grid",
                                 children=[
-                                    dcc.Graph(id="sim-graf-donut", config=PLOT_CONFIG),
+                                    html.Div(
+                                        style={"display": "flex", "flexDirection": "column", "alignItems": "center", "gap": "14px", "padding": "8px 0"},
+                                        children=[
+                                            html.Div(
+                                                id="sim-donut-ring",
+                                                className="donut-ring",
+                                                style={"--integral-pct": "50.0%"},
+                                                children=[
+                                                    html.Div(id="sim-donut-center", className="donut-center"),
+                                                ],
+                                            ),
+                                            html.Div(
+                                                id="sim-donut-legend",
+                                                style={"display": "flex", "gap": "16px", "flexWrap": "wrap", "justifyContent": "center", "fontSize": "12.5px", "color": "#334155", "fontWeight": "600"},
+                                            ),
+                                        ],
+                                    ),
                                     html.Div(id="sim-resumo-box"),
                                 ],
                             ),
@@ -1010,6 +1026,41 @@ app.index_string = """<!DOCTYPE html>
                 color: #0B3D91 !important;
                 border-top: 3px solid #0B3D91 !important;
                 font-weight: 700 !important;
+            }
+            @property --integral-pct {
+                syntax: '<percentage>';
+                inherits: false;
+                initial-value: 50%;
+            }
+            .donut-ring {
+                width: 196px;
+                height: 196px;
+                border-radius: 50%;
+                background: conic-gradient(#16A34A 0% var(--integral-pct), #EA580C var(--integral-pct) 100%);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: --integral-pct 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+                box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+            }
+            .donut-center {
+                width: 130px;
+                height: 130px;
+                border-radius: 50%;
+                background-color: #FFFFFF;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.06);
+            }
+            @keyframes simFadeIn {
+                from { opacity: 0.45; transform: translateY(3px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            .sim-fade {
+                animation: simFadeIn 0.3s ease-out;
             }
             @media (max-width: 900px) {
                 .sim-grid, .sim-res-grid {
@@ -1478,7 +1529,9 @@ def atualizar_aba_fairness(attr: str) -> tuple[html.Div, go.Figure]:
 
 @callback(
     Output("sim-veredito-header", "children"),
-    Output("sim-graf-donut", "figure"),
+    Output("sim-donut-ring", "style"),
+    Output("sim-donut-center", "children"),
+    Output("sim-donut-legend", "children"),
     Output("sim-resumo-box", "children"),
     Output("sim-graf-shap", "figure"),
     Input("sim-idade", "value"),
@@ -1497,7 +1550,7 @@ def atualizar_simulador(
     sexo: str,
     raca: str,
     pcd: str,
-) -> tuple[list[Any], go.Figure, html.Div, go.Figure]:
+) -> tuple[list[Any], dict[str, Any], list[Any], list[Any], html.Div, go.Figure]:
     bundle = DATA["bundle"]
     explainer = DATA["explainer"]
 
@@ -1577,42 +1630,42 @@ def atualizar_simulador(
         html.Span(veredito, style=badge_style),
     ]
 
-    # Donut Probabilidades
-    fig_donut = go.Figure(
-        data=[
-            go.Pie(
-                labels=["Bolsa Integral", "Bolsa Parcial 50%"],
-                values=[prob_integral * 100.0, prob_parcial * 100.0],
-                hole=0.64,
-                marker=dict(colors=[COR_GREEN, COR_ORANGE]),
-                textinfo="percent",
-                hovertemplate="<b>%{label}</b><br>Probabilidade: %{value:.1f}%<extra></extra>",
-                sort=False,
-            )
-        ]
-    )
+    # Donut Animado via CSS (@property --integral-pct)
     prob_vencedora = prob_integral if is_integral else prob_parcial
     rotulo_vencedor = "Bolsa Integral" if is_integral else "Parcial 50%"
     cor_vencedora = COR_GREEN if is_integral else COR_ORANGE
 
-    fig_donut.add_annotation(
-        text=f"<b>{prob_vencedora * 100:.1f}%</b><br><span style='font-size:12px'>{rotulo_vencedor}</span>",
-        x=0.5,
-        y=0.5,
-        showarrow=False,
-        font=dict(size=20, color=cor_vencedora),
-    )
-    fig_donut.update_layout(
-        paper_bgcolor="rgba(0,0,0,0)",
-        margin=dict(l=12, r=12, t=12, b=54),
-        height=265,
-        showlegend=True,
-        legend=dict(orientation="h", yanchor="top", y=-0.12, xanchor="center", x=0.5),
-        transition=dict(duration=450, easing="cubic-in-out"),
-    )
+    donut_style = {"--integral-pct": f"{prob_integral * 100:.2f}%"}
+    donut_center = [
+        html.Div(
+            f"{prob_vencedora * 100:.1f}%",
+            style={"fontSize": "26px", "fontWeight": "800", "color": cor_vencedora, "lineHeight": "1.1"},
+        ),
+        html.Div(
+            rotulo_vencedor,
+            style={"fontSize": "12px", "fontWeight": "700", "color": COR_SLATE, "marginTop": "4px"},
+        ),
+    ]
+    donut_legend = [
+        html.Span(
+            style={"display": "inline-flex", "alignItems": "center", "gap": "6px"},
+            children=[
+                html.Span(style={"width": "11px", "height": "11px", "borderRadius": "3px", "backgroundColor": COR_GREEN, "display": "inline-block"}),
+                f"Integral ({prob_integral * 100:.1f}%)",
+            ],
+        ),
+        html.Span(
+            style={"display": "inline-flex", "alignItems": "center", "gap": "6px"},
+            children=[
+                html.Span(style={"width": "11px", "height": "11px", "borderRadius": "3px", "backgroundColor": COR_ORANGE, "display": "inline-block"}),
+                f"Parcial 50% ({prob_parcial * 100:.1f}%)",
+            ],
+        ),
+    ]
 
     # Caixa de Resumo em Português
     resumo_box = html.Div(
+        className="sim-fade",
         children=[
             html.Div(
                 resumo_texto,
@@ -1684,17 +1737,14 @@ def atualizar_simulador(
         "Top 8 Contribuições Locais SHAP (Verde = Favorece Integral | Laranja = Favorece Parcial 50%)",
         height=370,
     )
-    fig_shap.update_layout(
-        margin=dict(l=225, r=60, t=54, b=42),
-        transition=dict(duration=450, easing="cubic-in-out"),
-    )
+    fig_shap.update_layout(margin=dict(l=225, r=60, t=54, b=42))
     fig_shap.update_xaxes(
         title_text="Impacto na Probabilidade de Bolsa Integral (pontos percentuais)",
         range=[-lim, lim],
         zeroline=True,
     )
 
-    return header_children, fig_donut, resumo_box, fig_shap
+    return header_children, donut_style, donut_center, donut_legend, resumo_box, fig_shap
 
 
 if __name__ == "__main__":
