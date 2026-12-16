@@ -1822,7 +1822,10 @@ def api_predict():
     classe_codigo = 1 if prob_integral >= 0.5 else 0
     previsao = "BOLSA INTEGRAL" if classe_codigo == 1 else "BOLSA PARCIAL 50%"
 
-    shap_vals, base_val = _extrair_shap_local_classe_positiva(explainer, X_proc)
+    shap_vals, base_val = _extrair_shap_local_classe_positiva(
+        explainer.shap_values(X_proc),
+        explainer.expected_value,
+    )
     feature_names = list(bundle["feature_names"])
     valores_x = np.asarray(X_proc)[0]
 
