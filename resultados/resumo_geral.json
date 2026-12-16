@@ -1,9 +1,9 @@
 {
   "tempos_execucao_segundos": {
-    "etapa_1_preprocessamento": 17.05,
-    "etapa_2_clusterizacao_eda": 97.01,
-    "etapa_3_classificacao_shap_fairness": 25.38,
-    "total": 162.23
+    "etapa_1_preprocessamento": 10.66,
+    "etapa_2_clusterizacao_eda": 81.9,
+    "etapa_3_classificacao_shap_fairness": 21.17,
+    "total": 127.57
   },
   "etapa_1_preprocessamento": {
     "dataset_slug": "lfarhat/brasil-students-scholarship-prouni-20052019",
