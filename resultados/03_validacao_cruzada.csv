@@ -1,0 +1,3 @@
+modelo,n_folds,accuracy_mean,accuracy_std,f1_macro_mean,f1_macro_std,roc_auc_mean,roc_auc_std
+Regressão Logística,5,0.6402,0.0145,0.6096,0.0124,0.711,0.0058
+Random Forest,5,0.643,0.0099,0.6099,0.0086,0.7173,0.008
