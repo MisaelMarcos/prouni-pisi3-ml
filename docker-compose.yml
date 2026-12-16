@@ -19,3 +19,14 @@ services:
       - "8000:8000"
     volumes:
       - ./modelos:/app/modelos
+
+  pisi3-dash:
+    build:
+      context: .
+      dockerfile: Dockerfile.render
+    container_name: pisi3-prouni-dash
+    ports:
+      - "8050:8050"
+    volumes:
+      - ./resultados:/app/resultados
+      - ./modelos:/app/modelos

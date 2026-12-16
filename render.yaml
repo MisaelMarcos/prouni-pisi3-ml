@@ -1,0 +1,11 @@
+services:
+  pisi3-dash:
+    type: web
+    name: prouni-pisi3-dash
+    runtime: docker
+    dockerfilePath: ./Dockerfile.render
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: PYTHONUNBUFFERED
+        value: "1"

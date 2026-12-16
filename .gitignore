@@ -4,6 +4,7 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 *.csv
+!resultados/*.csv
 *.zip
 .env
 .DS_Store
