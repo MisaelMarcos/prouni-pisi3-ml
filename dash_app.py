@@ -1591,12 +1591,16 @@ def atualizar_simulador(
             )
         ]
     )
+    prob_vencedora = prob_integral if is_integral else prob_parcial
+    rotulo_vencedor = "Bolsa Integral" if is_integral else "Parcial 50%"
+    cor_vencedora = COR_GREEN if is_integral else COR_ORANGE
+
     fig_donut.add_annotation(
-        text=f"<b>{prob_integral * 100:.1f}%</b><br><span style='font-size:11px'>Integral</span>",
+        text=f"<b>{prob_vencedora * 100:.1f}%</b><br><span style='font-size:12px'>{rotulo_vencedor}</span>",
         x=0.5,
         y=0.5,
         showarrow=False,
-        font=dict(size=20, color=COR_NAVY_DARK),
+        font=dict(size=20, color=cor_vencedora),
     )
     fig_donut.update_layout(
         paper_bgcolor="rgba(0,0,0,0)",
@@ -1604,6 +1608,7 @@ def atualizar_simulador(
         height=265,
         showlegend=True,
         legend=dict(orientation="h", yanchor="top", y=-0.12, xanchor="center", x=0.5),
+        transition=dict(duration=450, easing="cubic-in-out"),
     )
 
     # Caixa de Resumo em Português
@@ -1679,7 +1684,10 @@ def atualizar_simulador(
         "Top 8 Contribuições Locais SHAP (Verde = Favorece Integral | Laranja = Favorece Parcial 50%)",
         height=370,
     )
-    fig_shap.update_layout(margin=dict(l=225, r=60, t=54, b=42))
+    fig_shap.update_layout(
+        margin=dict(l=225, r=60, t=54, b=42),
+        transition=dict(duration=450, easing="cubic-in-out"),
+    )
     fig_shap.update_xaxes(
         title_text="Impacto na Probabilidade de Bolsa Integral (pontos percentuais)",
         range=[-lim, lim],
