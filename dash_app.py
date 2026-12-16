@@ -1600,10 +1600,10 @@ def atualizar_simulador(
     )
     fig_donut.update_layout(
         paper_bgcolor="rgba(0,0,0,0)",
-        margin=dict(l=10, r=10, t=12, b=28),
-        height=240,
+        margin=dict(l=12, r=12, t=12, b=54),
+        height=265,
         showlegend=True,
-        legend=dict(orientation="h", yanchor="top", y=-0.02, xanchor="center", x=0.5),
+        legend=dict(orientation="h", yanchor="top", y=-0.12, xanchor="center", x=0.5),
     )
 
     # Caixa de Resumo em Português
