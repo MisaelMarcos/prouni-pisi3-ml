@@ -1111,17 +1111,6 @@ app.layout = html.Div(
                                 style={"fontSize": "13px", "color": "#DBEAFE", "marginTop": "5px"},
                             ),
                         ]),
-                        html.Div(
-                            style={
-                                "backgroundColor": "rgba(255, 255, 255, 0.14)",
-                                "border": "1px solid rgba(255, 255, 255, 0.25)",
-                                "borderRadius": "10px",
-                                "padding": "8px 14px",
-                                "fontSize": "12px",
-                                "fontWeight": "600",
-                            },
-                            children="Correção Temporal Idade: 25,08 → 23,27 anos",
-                        ),
                     ],
                 )
             ],
