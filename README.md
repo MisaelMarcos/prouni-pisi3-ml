@@ -5,7 +5,7 @@ Repositório individual da disciplina de **Projeto Interdisciplinar de Sistemas 
 - **Dashboard Plotly Dash + API REST (Deploy em nuvem no Render):** https://prouni-pisi3-ml.onrender.com/
 - **Aplicativo Flutter integrado (DSI):** https://github.com/MisaelMarcos/prouni-dsi-crud
 
-*(Obs.: no plano gratuito do Render, caso o serviço fique ocioso por 15 minutos, o primeiro acesso leva ~35s para inicializar e depois responde normalmente).*
+> **Aviso sobre o deploy gratuito (Render):** o serviço entra em suspensão automática após períodos de inatividade. Por isso, o primeiro acesso (ou a primeira chamada à API `/predict`) pode levar **até cerca de 2 minutos** para inicializar o servidor — após despertar, o dashboard e a API respondem normalmente em tempo real.
 
 ## Dataset
 - **Prouni 2005–2019** (`lfarhat/brasil-students-scholarship-prouni-20052019` via `kagglehub`), recorte do ano mais recente (**2019**, 225.554 registros válidos; amostra estratificada de 15.000 bolsistas).
