@@ -32,3 +32,9 @@ Acesse em `http://127.0.0.1:8050` (API em `http://127.0.0.1:8050/predict`).
 ```bash
 docker compose run --rm pisi3-pipeline
 ```
+
+## Notebooks (`notebooks/`)
+Versões interativas em Jupyter Notebook (`.ipynb`) com explicações metodológicas, código executável e saídas/gráficos pré-renderizados:
+1. [`notebooks/01_preprocessamento_eda.ipynb`](notebooks/01_preprocessamento_eda.ipynb) — Carregamento em chunks, recorte de 2019, correção temporal da idade (`idade_real`), verificação de colinearidade (`EAD` vs. `A Distancia`), agrupamento em 7 Grandes Áreas e amostragem estratificada ($n = 15.000$).
+2. [`notebooks/02_clusterizacao_pca_eda.ipynb`](notebooks/02_clusterizacao_pca_eda.ipynb) — Padronização de `idade_real`, *One-Hot Encoding*, PCA (9D $\ge 85\%$), K-Means ($k = 2 \dots 20$, cotovelo e silhueta), comparação com Ward e EDA dos perfis descobertos.
+3. [`notebooks/03_classificacao_shap_fairness.ipynb`](notebooks/03_classificacao_shap_fairness.ipynb) — Split 80/20 sem vazamento, validação cruzada 5-fold, Regressão Logística vs. Random Forest, explicabilidade SHAP (global e local), auditoria de Justiça (*Fairness*) com Fairlearn e exportação do modelo em `modelos/modelo_prouni_rf.joblib`.
