@@ -1063,6 +1063,33 @@ app.index_string = """<!DOCTYPE html>
             .sim-fade {
                 animation: simFadeIn 0.3s ease-out;
             }
+            ._dash-loading {
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                padding: 24px;
+                font-size: 0;
+                color: #0B3D91;
+                background-color: #F4F7FB;
+            }
+            ._dash-loading::before {
+                content: "Carregando painel Prouni...";
+                font-size: 18px;
+                font-weight: 700;
+                color: #0B3D91;
+                margin-bottom: 10px;
+            }
+            ._dash-loading::after {
+                content: "Este serviço está hospedado no plano gratuito do Render e entra em suspensão após inatividade. O primeiro carregamento pode levar até cerca de 2 minutos para despertar o servidor.";
+                font-size: 13.5px;
+                font-weight: 400;
+                color: #475569;
+                max-width: 520px;
+                line-height: 1.5;
+            }
             @media (max-width: 900px) {
                 .sim-grid, .sim-res-grid {
                     grid-template-columns: 1fr !important;
@@ -1119,23 +1146,6 @@ app.layout = html.Div(
         html.Main(
             style={"maxWidth": "1340px", "width": "100%", "margin": "20px auto", "padding": "0 20px 32px 20px", "flex": "1"},
             children=[
-                html.Div(
-                    style={
-                        "backgroundColor": "#FFFBEB",
-                        "border": "1px solid #FDE68A",
-                        "borderRadius": "10px",
-                        "padding": "10px 14px",
-                        "marginBottom": "16px",
-                        "fontSize": "13px",
-                        "color": "#92400E",
-                        "lineHeight": "1.45",
-                    },
-                    children=[
-                        html.Strong("Aviso sobre o deploy gratuito (Render): "),
-                        "este serviço entra em suspensão automática após períodos de inatividade. "
-                        "Por isso, o primeiro carregamento ou a primeira simulação pode levar até cerca de 2 minutos para despertar o servidor — depois disso, todas as interações respondem normalmente em tempo real.",
-                    ],
-                ),
                 dcc.Tabs(
                     id="main-tabs",
                     value="tab-eda",
